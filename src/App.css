@@ -1,13 +1,18 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/source-serif-4";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-mono: "JetBrains Mono Variable", monospace;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --font-serif: "Source Serif 4 Variable", Georgia, serif;
+  --font-heading: "Source Serif 4 Variable", Georgia, serif;
 
   --color-gray-50: var(--gray-50);
   --color-gray-100: var(--gray-100);
@@ -86,16 +91,38 @@
   }
 
   html {
-    @apply font-mono;
+    @apply font-sans;
     color-scheme: light dark;
   }
 
   body {
     @apply bg-background text-foreground;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .prose {
+    @apply font-serif;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+
+  .prose :where(h1, h2, h3, h4, h5, h6) {
+    @apply font-heading;
+    letter-spacing: -0.02em;
   }
 
   ::selection {
