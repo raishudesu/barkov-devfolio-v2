@@ -9,11 +9,7 @@ import {
   SheetTrigger,
   SheetClose,
 } from "@/components/ui/sheet";
-import {
-  List,
-  Envelope,
-  GameController,
-} from "@phosphor-icons/react";
+import { List, Envelope, GameController } from "@phosphor-icons/react";
 import { useAuth } from "@/contexts/auth-context";
 import type { Profile } from "@/lib/types";
 
@@ -33,7 +29,7 @@ function NavLink({ to, label }: { to: string; label: string }) {
     <Link
       to={to}
       className={`flex items-center gap-2 py-1.5 text-sm transition-colors ${
-        isActive ? "text-foreground" : "text-gray-400 hover:text-foreground"
+        isActive ? "text-foreground" : "text-gray-400 hover:text-primary"
       }`}
     >
       {isActive && <span className="text-[11px]">→</span>}
@@ -51,14 +47,19 @@ const Header = () => {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    supabase.from("profile").select("name, email").eq("id", 1).single().then(({ data }) => {
-      if (data) {
-        const p = data as Profile;
-        setName(p.name);
-        setEmail(p.email);
-      }
-      setLoaded(true);
-    });
+    supabase
+      .from("profile")
+      .select("name, email")
+      .eq("id", 1)
+      .single()
+      .then(({ data }) => {
+        if (data) {
+          const p = data as Profile;
+          setName(p.name);
+          setEmail(p.email);
+        }
+        setLoaded(true);
+      });
   }, []);
 
   return (
@@ -76,7 +77,11 @@ const Header = () => {
                 <List size={18} />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" showCloseButton={false} className="w-64 p-0">
+            <SheetContent
+              side="left"
+              showCloseButton={false}
+              className="w-64 p-0"
+            >
               <div className="flex flex-col gap-6 h-full py-6 px-5">
                 <SheetClose asChild>
                   <Link to="/" className="text-sm font-bold">
@@ -94,11 +99,17 @@ const Header = () => {
                         <Link
                           to={to}
                           className={`flex items-center gap-2 py-1.5 text-sm transition-colors ${
-                            isActive ? "text-foreground" : "text-gray-400 hover:text-foreground"
+                            isActive
+                              ? "text-foreground"
+                              : "text-gray-400 hover:text-foreground"
                           }`}
                         >
-                          <span className="text-[11px]">{isActive ? "→" : "\u00A0\u00A0"}</span>
-                          <span className="text-[11px] uppercase tracking-[0.08em]">{label}</span>
+                          <span className="text-[11px]">
+                            {isActive ? "→" : "\u00A0\u00A0"}
+                          </span>
+                          <span className="text-[11px] uppercase tracking-[0.08em]">
+                            {label}
+                          </span>
                         </Link>
                       </SheetClose>
                     );
@@ -108,11 +119,19 @@ const Header = () => {
                       <Link
                         to="/dashboard"
                         className={`flex items-center gap-2 py-1.5 text-sm transition-colors ${
-                          pathname.startsWith("/dashboard") ? "text-foreground" : "text-gray-400 hover:text-foreground"
+                          pathname.startsWith("/dashboard")
+                            ? "text-foreground"
+                            : "text-gray-400 hover:text-foreground"
                         }`}
                       >
-                        <span className="text-[11px]">{pathname.startsWith("/dashboard") ? "→" : "\u00A0\u00A0"}</span>
-                        <span className="text-[11px] uppercase tracking-[0.08em]">dashboard</span>
+                        <span className="text-[11px]">
+                          {pathname.startsWith("/dashboard")
+                            ? "→"
+                            : "\u00A0\u00A0"}
+                        </span>
+                        <span className="text-[11px] uppercase tracking-[0.08em]">
+                          dashboard
+                        </span>
                       </Link>
                     </SheetClose>
                   )}
@@ -123,7 +142,7 @@ const Header = () => {
                 <div className="flex flex-col gap-3 mt-auto">
                   <a
                     href={`mailto:${email}`}
-                    className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] text-gray-400 hover:text-foreground transition-colors overflow-hidden"
+                    className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] text-gray-400 hover:text-primary transition-colors overflow-hidden"
                     title={email}
                   >
                     <Envelope size={12} className="shrink-0" />
@@ -132,7 +151,7 @@ const Header = () => {
                   <div className="flex items-center justify-between">
                     <Link
                       to="/game"
-                      className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] text-gray-400 hover:text-foreground transition-colors"
+                      className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] text-gray-400 hover:text-primary transition-colors"
                     >
                       <GameController size={12} />
                       game
@@ -159,9 +178,7 @@ const Header = () => {
             {NAV_ITEMS.map(({ to, label }) => (
               <NavLink key={to} to={to} label={label} />
             ))}
-            {user && (
-              <NavLink to="/dashboard" label="dashboard" />
-            )}
+            {user && <NavLink to="/dashboard" label="dashboard" />}
           </nav>
 
           <div className="h-px bg-gray-200" />
@@ -169,7 +186,7 @@ const Header = () => {
           <div className="flex flex-col gap-3 mt-auto">
             <a
               href={`mailto:${email}`}
-              className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] text-gray-400 hover:text-foreground transition-colors overflow-hidden"
+              className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] text-gray-400 hover:text-primary transition-colors overflow-hidden"
               title={email}
             >
               <Envelope size={12} className="shrink-0" />
@@ -178,7 +195,7 @@ const Header = () => {
             <div className="flex items-center justify-between">
               <Link
                 to="/game"
-                className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] text-gray-400 hover:text-foreground transition-colors"
+                className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] text-gray-400 hover:text-primary transition-colors"
               >
                 <GameController size={12} />
                 game

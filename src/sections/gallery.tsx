@@ -39,7 +39,7 @@ export default function GallerySection() {
         </p>
         <Link
           to="/gallery"
-          className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-500 hover:text-gray-900 dark:hover:text-gray-100 flex items-center gap-1"
+          className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-500 hover:text-primary flex items-center gap-1"
         >
           View all <ArrowRight size={12} />
         </Link>
@@ -51,7 +51,7 @@ export default function GallerySection() {
             key={item.id}
             onClick={() => setSelected(item)}
             variant="ghost"
-            className="group h-auto w-full flex-col items-stretch border rounded-lg overflow-hidden text-left cursor-pointer hover:border-gray-400 dark:hover:border-gray-600 transition-colors p-0"
+            className="group h-auto w-full flex-col items-stretch border rounded-lg overflow-hidden text-left cursor-pointer hover:border-primary transition-colors p-0"
           >
             <div className="w-full aspect-square overflow-hidden bg-gray-100 dark:bg-gray-800">
               <img

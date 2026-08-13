@@ -15,7 +15,7 @@ export function ModeToggle() {
   return (
     <button
       onClick={() => setTheme(dark ? "light" : "dark")}
-      className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] text-gray-400 hover:text-foreground transition-colors"
+      className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] text-gray-400 hover:text-primary transition-colors"
       aria-label={`Switch to ${dark ? "light" : "dark"} mode`}
     >
       {dark ? <Sun size={12} /> : <Moon size={12} />}

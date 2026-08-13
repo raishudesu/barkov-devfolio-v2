@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { ArrowSquareOut } from "@phosphor-icons/react";
 
 const ProjectCard = ({
@@ -14,7 +15,7 @@ const ProjectCard = ({
   link: string;
 }) => {
   return (
-    <article className="border border-gray-200 rounded-xl p-5 bg-card shadow-[0_2px_8px_-4px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_22px_-12px_rgba(0,0,0,0.25)] transition-shadow duration-350">
+    <article className="border border-gray-200 hover:border-primary rounded-xl p-5 bg-card shadow-[0_2px_8px_-4px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_22px_-12px_rgba(0,0,0,0.25)] transition-shadow duration-350">
       <div className="flex items-start gap-4">
         {imageLink && (
           <div className="size-10 shrink-0 rounded-lg border border-gray-200 overflow-hidden">
@@ -38,15 +39,18 @@ const ProjectCard = ({
               <ArrowSquareOut size={14} />
             </a>
           </div>
-          <p className="text-sm text-gray-500 mt-1 leading-relaxed">{description}</p>
+          <p className="text-sm text-gray-500 mt-1 leading-relaxed">
+            {description}
+          </p>
           <div className="flex flex-wrap gap-1.5 mt-3">
             {techStack.map((tech) => (
-              <span
+              <Badge
                 key={tech}
-                className="px-2 py-0.5 text-[11px] uppercase tracking-[0.08em] text-gray-500 border border-gray-300 rounded-full"
+                variant={"outline"}
+                className="rounded-lg px-3 py-3 hover:border-primary"
               >
                 {tech}
-              </span>
+              </Badge>
             ))}
           </div>
         </div>

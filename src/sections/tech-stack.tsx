@@ -2,12 +2,16 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { TechStackItem } from "@/lib/types";
+import { Badge } from "@/components/ui/badge";
 
 function Tag({ children }: { children: string }) {
   return (
-    <span className="inline-block px-2 py-0.5 text-[11px] uppercase tracking-[0.08em] text-gray-500 border border-gray-300 rounded-full">
+    <Badge
+      variant={"outline"}
+      className="rounded-lg px-3 py-3 hover:border-primary"
+    >
       {children}
-    </span>
+    </Badge>
   );
 }
 
@@ -57,7 +61,9 @@ const TechStack = () => {
             if (filtered.length === 0) return null;
             return (
               <div key={key}>
-                <p className="text-[11px] uppercase tracking-[0.08em] text-gray-400 mb-2">{label}</p>
+                <p className="text-[11px] uppercase tracking-[0.08em] text-gray-400 mb-2">
+                  {label}
+                </p>
                 <div className="flex flex-wrap gap-1.5">
                   {filtered.map((item) => (
                     <Tag key={item.id}>{item.name}</Tag>

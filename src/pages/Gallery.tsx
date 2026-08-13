@@ -39,7 +39,9 @@ export default function Gallery() {
           back
         </Link>
         <div className="flex items-center justify-center py-20">
-          <p className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">Loading...</p>
+          <p className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
+            Loading...
+          </p>
         </div>
       </div>
     );
@@ -56,8 +58,12 @@ export default function Gallery() {
           back
         </Link>
         <ImageSquare size={32} className="text-gray-400" />
-        <p className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400 mt-6 mb-2">gallery</p>
-        <p className="text-sm text-gray-500 text-center max-w-sm mt-2">No images yet.</p>
+        <p className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400 mt-6 mb-2">
+          gallery
+        </p>
+        <p className="text-sm text-gray-500 text-center max-w-sm mt-2">
+          No images yet.
+        </p>
       </div>
     );
   }
@@ -72,7 +78,9 @@ export default function Gallery() {
         back
       </Link>
       <div className="mb-6">
-        <p className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">gallery</p>
+        <p className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
+          gallery
+        </p>
         <h1 className="text-lg font-bold mt-1">Photos</h1>
       </div>
 
@@ -82,7 +90,7 @@ export default function Gallery() {
             key={item.id}
             onClick={() => setSelected(item)}
             variant="ghost"
-            className="group h-auto w-full flex-col items-stretch border rounded-lg overflow-hidden text-left cursor-pointer hover:border-gray-400 dark:hover:border-gray-600 transition-colors p-0"
+            className="group h-auto w-full flex-col items-stretch border rounded-lg overflow-hidden text-left cursor-pointer hover:border-primary transition-colors p-0"
           >
             <div className="w-full aspect-square overflow-hidden bg-gray-100 dark:bg-gray-800">
               <img
@@ -92,7 +100,9 @@ export default function Gallery() {
               />
             </div>
             {item.caption && (
-              <p className="text-[11px] font-mono px-2 py-1.5 text-gray-500 truncate">{item.caption}</p>
+              <p className="text-[11px] font-mono px-2 py-1.5 text-gray-500 truncate">
+                {item.caption}
+              </p>
             )}
           </Button>
         ))}
@@ -101,7 +111,9 @@ export default function Gallery() {
       {selected && (
         <GalleryDialog
           open={!!selected}
-          onOpenChange={(open: boolean) => { if (!open) setSelected(null); }}
+          onOpenChange={(open: boolean) => {
+            if (!open) setSelected(null);
+          }}
           imageUrl={selected.image_url}
           caption={selected.caption}
           description={selected.description}

@@ -50,10 +50,12 @@ const Projects = ({ limit }: ProjectsProps) => {
   return (
     <section className="mb-14">
       <div className="flex items-center justify-between mb-4">
-        <p className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">03 — projects</p>
+        <p className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
+          03 — projects
+        </p>
         <Link
           to="/projects"
-          className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-500 hover:text-gray-900 dark:hover:text-gray-100 flex items-center gap-1"
+          className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-500 hover:text-primary flex items-center gap-1"
         >
           View all <ArrowRight size={12} />
         </Link>
@@ -77,7 +79,6 @@ const Projects = ({ limit }: ProjectsProps) => {
           ))
         )}
       </div>
-
     </section>
   );
 };

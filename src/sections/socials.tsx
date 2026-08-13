@@ -11,7 +11,10 @@ const Socials = () => {
 
   useEffect(() => {
     Promise.all([
-      supabase.from("socials").select("*").order("sort_order", { ascending: true }),
+      supabase
+        .from("socials")
+        .select("*")
+        .order("sort_order", { ascending: true }),
       supabase.from("profile").select("email").eq("id", 1).single(),
     ]).then(([{ data: socialData }, { data: profileData }]) => {
       if (socialData) setSocials(socialData as Social[]);
@@ -47,7 +50,7 @@ const Socials = () => {
               href={social.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 text-sm text-gray-500 hover:text-foreground transition-colors underline underline-offset-[3px] decoration-[0.5px] decoration-gray-300 hover:decoration-foreground"
+              className="flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors underline underline-offset-[3px] decoration-[0.5px] decoration-gray-300 hover:decoration-foreground"
             >
               {Icon && <Icon size={14} />}
               {social.name} ↗
@@ -57,7 +60,7 @@ const Socials = () => {
         {email && (
           <a
             href={`mailto:${email}`}
-            className="flex items-center gap-2 text-sm text-gray-500 hover:text-foreground transition-colors underline underline-offset-[3px] decoration-[0.5px] decoration-gray-300 hover:decoration-foreground mt-1"
+            className="flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors underline underline-offset-[3px] decoration-[0.5px] decoration-gray-300 hover:decoration-foreground mt-1"
           >
             <span className="text-[11px]">✉</span>
             {email} ↗

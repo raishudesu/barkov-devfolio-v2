@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,17 +52,28 @@ export function InquiryForm() {
 
   return (
     <>
-      <button
+      <Button
         onClick={() => setOpen(true)}
-        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-foreground text-background px-4 py-3 rounded-full shadow-lg hover:opacity-90 transition-opacity"
+        className="bg-primary dark:text-background fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-full shadow-lg hover:opacity-90 transition-opacity"
         aria-label="Send inquiry"
+        size="lg"
       >
         <ChatsCircle size={18} />
-        <span className="text-[11px] font-mono uppercase tracking-[0.08em]">Message</span>
-      </button>
+        <span className="text-[11px] font-mono uppercase tracking-[0.08em]">
+          Message
+        </span>
+      </Button>
 
-      <Sheet open={open} onOpenChange={(o) => { if (!o) handleClose(); }}>
-        <SheetContent side="right" className="w-full sm:max-w-md p-6 flex flex-col">
+      <Sheet
+        open={open}
+        onOpenChange={(o) => {
+          if (!o) handleClose();
+        }}
+      >
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-md p-6 flex flex-col"
+        >
           <SheetTitle className="text-sm font-bold">Send a message</SheetTitle>
           <SheetDescription className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
             I'll get back to you as soon as possible
@@ -66,34 +82,63 @@ export function InquiryForm() {
           {sent ? (
             <div className="flex-1 flex flex-col items-center justify-center gap-4">
               <p className="text-sm">Message sent successfully!</p>
-              <Button onClick={handleClose} variant="outline" className="text-[11px] font-mono uppercase tracking-[0.1em]">
+              <Button
+                onClick={handleClose}
+                variant="outline"
+                className="text-[11px] font-mono uppercase tracking-[0.1em]"
+              >
                 Close
               </Button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex-1 flex flex-col gap-4 mt-6 min-h-0">
+            <form
+              onSubmit={handleSubmit}
+              className="flex-1 flex flex-col gap-4 mt-6 min-h-0"
+            >
               <div className="space-y-2">
-                <Label className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">Name</Label>
-                <Input type="text" value={name} onChange={(e) => setName(e.target.value)} required />
+                <Label className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
+                  Name
+                </Label>
+                <Input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                />
               </div>
 
               <div className="space-y-2">
-                <Label className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">Email</Label>
-                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                <Label className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
+                  Email
+                </Label>
+                <Input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
               </div>
 
               <div className="space-y-2 flex-1 flex flex-col min-h-0">
-                <Label className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">Message</Label>
+                <Label className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
+                  Message
+                </Label>
                 <div className="flex-1 overflow-auto">
                   <RichTextEditor content={message} onChange={setMessage} />
                 </div>
               </div>
 
               {error && (
-                <p className="text-[11px] font-mono uppercase tracking-[0.1em] text-red-500">{error}</p>
+                <p className="text-[11px] font-mono uppercase tracking-[0.1em] text-red-500">
+                  {error}
+                </p>
               )}
 
-              <Button type="submit" disabled={sending} className="text-[11px] font-mono uppercase tracking-[0.1em]">
+              <Button
+                type="submit"
+                disabled={sending}
+                className="text-[11px] font-mono uppercase tracking-[0.1em] rounded-lg dark:text-background"
+              >
                 {sending ? "Sending..." : "Send message"}
               </Button>
             </form>
