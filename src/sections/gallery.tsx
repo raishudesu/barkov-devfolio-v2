@@ -35,7 +35,7 @@ export default function GallerySection() {
     <section className="mt-16">
       <div className="flex items-center justify-between mb-4">
         <p className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
-          07 — gallery
+          08 — gallery
         </p>
         <Link
           to="/gallery"

@@ -43,3 +43,31 @@ export interface Social {
   icon_name: string;
   sort_order: number;
 }
+
+export type ContributionLevel =
+  | "NONE"
+  | "FIRST_QUARTILE"
+  | "SECOND_QUARTILE"
+  | "THIRD_QUARTILE"
+  | "FOURTH_QUARTILE";
+
+export interface ContributionDay {
+  date: string;
+  count: number;
+  level: ContributionLevel;
+}
+
+export interface ContributionWeek {
+  firstDay: string;
+  days: ContributionDay[];
+}
+
+export interface GithubContributions {
+  login: string;
+  year: number;
+  total: number;
+  contributionYears: number[];
+  weeks: ContributionWeek[];
+  hasRestrictedContributions: boolean;
+  fetchedAt: string;
+}

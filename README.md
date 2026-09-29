@@ -59,6 +59,7 @@ barkov-devfolio-v2/
 │   ├── sections/          # Page content blocks
 │   │   ├── header.tsx, footer.tsx
 │   │   ├── about.tsx, projects.tsx, experience.tsx, tech-stack.tsx
+│   │   ├── github-contributions.tsx  # GitHub contribution grid + year filter
 │   │   ├── blogs.tsx, gallery.tsx, socials.tsx
 │   │   └── components/   # project-card.tsx, experience-card.tsx
 │   ├── contexts/          # (empty — auth lives in root contexts/)
@@ -66,7 +67,9 @@ barkov-devfolio-v2/
 │   ├── App.css            # Tailwind import + global styles
 │   └── main.tsx           # Entry point (BrowserRouter wrapper)
 ├── supabase/
-│   └── migrations/        # Database migrations
+│   ├── migrations/        # Database migrations
+│   └── functions/
+│       └── github-contributions/  # Public GitHub calendar proxy + cache
 ├── public/                # Static files (favicon, icons, images)
 ├── opencode.json          # opencode configuration (MCP, etc.)
 ├── skills-lock.json       # Installed opencode skills
@@ -133,6 +136,57 @@ Create a `.env` file in the project root:
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
 ```
+
+## GitHub Contributions Section
+
+Section `05 — github` on the home page renders a GitHub-style contribution grid with a
+year filter. Data comes from the `github-contributions` edge function, never the browser
+directly, so the GitHub token stays server-side.
+
+```
+Browser ──▶ /functions/v1/github-contributions?year=2026
+              │  read-through cache: public.github_contributions
+              └─▶ api.github.com/graphql  (contributionsCollection)
+```
+
+### 1. Create the token
+
+Use a **classic personal access token with no scopes**. GitHub only includes
+contributions from private repositories in `contributionsCollection` when the
+`read:user` scope is granted, so a scope-less token is what guarantees the grid
+contains public repositories only.
+
+1. GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens
+2. **Resource owner:** your account
+3. **Repository access:** Public repositories (read-only)
+4. **Permissions:** leave empty. Do **not** grant any account permission that
+   exposes private activity, and do not add the classic `read:user` scope.
+
+### 2. Turn off private contribution counts
+
+On your GitHub profile → Contribution settings → disable
+"Include private contributions on my profile". Otherwise counts stay inflated by
+private work that the section must not show.
+
+### 3. Set the function secrets
+
+```bash
+supabase secrets set GITHUB_TOKEN=github_pat_xxx
+supabase secrets set GITHUB_LOGIN=raishudesu   # optional, defaults to raishudesu
+```
+
+`GITHUB_TOKEN` is required. The function returns
+`{"error":"github_token_not_configured"}` with HTTP 500 until it is set, and the
+section stays hidden rather than breaking the page.
+
+### 4. Redeploy and warm the cache
+
+```bash
+supabase functions deploy github-contributions --no-verify-jwt
+```
+
+Append `&refresh=1` to the function URL to bypass the cache after changing token
+permissions. Current-year rows expire after 1 hour, past years after 24 hours.
 
 ## Contributing
 

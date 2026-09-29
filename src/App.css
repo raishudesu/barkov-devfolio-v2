@@ -37,6 +37,11 @@
   --color-accent-foreground: var(--foreground);
   --color-destructive: oklch(0.577 0.15 25);
   --color-border: var(--gray-200);
+  --color-contrib-empty: var(--contrib-empty);
+  --color-contrib-1: var(--contrib-1);
+  --color-contrib-2: var(--contrib-2);
+  --color-contrib-3: var(--contrib-3);
+  --color-contrib-4: var(--contrib-4);
   --color-input: var(--gray-200);
   --color-ring: var(--gray-300);
 
@@ -81,6 +86,11 @@
   --gray-400: #a3a3a3;
   --gray-500: #737373;
   --primary: oklch(0.852 0.199 91.936);
+  --contrib-empty: #ebedf0;
+  --contrib-1: #9be9a8;
+  --contrib-2: #40c463;
+  --contrib-3: #30a14e;
+  --contrib-4: #216e39;
 }
 
 .dark {
@@ -94,6 +104,11 @@
   --gray-300: #3a3a42;
   --gray-400: #8a8a92;
   --gray-500: #a0a0a8;
+  --contrib-empty: #22272e;
+  --contrib-1: #0e4429;
+  --contrib-2: #006d32;
+  --contrib-3: #26a641;
+  --contrib-4: #39d353;
 }
 
 @layer base {

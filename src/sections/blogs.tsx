@@ -33,7 +33,7 @@ export default function BlogsSection() {
     <section className="mb-14">
       <div className="flex items-center justify-between mb-4">
         <p className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
-          05 — blogs
+          06 — blogs
         </p>
         <Link
           to="/blog"

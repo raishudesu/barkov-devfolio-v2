@@ -39,7 +39,7 @@ const Socials = () => {
   return (
     <section className="mb-14">
       <p className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400 mb-4">
-        06 — socials
+        07 — socials
       </p>
       <div className="flex flex-col gap-2">
         {socials.map((social) => {
