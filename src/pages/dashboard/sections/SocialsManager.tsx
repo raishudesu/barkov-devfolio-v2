@@ -11,15 +11,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useSortableTable } from "@/hooks/use-sortable-table";
+import type { Social } from "@/lib/types";
 import { toast } from "sonner";
-
-interface Social {
-  id: number;
-  name: string;
-  url: string;
-  icon_name: string;
-  sort_order: number;
-}
 
 const ICON_OPTIONS = [
   { label: "GithubLogo", value: "GithubLogo" },
@@ -35,34 +29,21 @@ const emptyForm = {
 };
 
 export default function SocialsManager() {
-  const [items, setItems] = useState<Social[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { items, setItems, loading, refetch } = useSortableTable<Social>("socials");
   const [deleteTarget, setDeleteTarget] = useState<Social | null>(null);
   const [editing, setEditing] = useState<Social | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [profileEmail, setProfileEmail] = useState("");
 
-  const fetchItems = async () => {
-    const { data } = await supabase
-      .from("socials")
-      .select("*")
-      .order("sort_order", { ascending: true });
-    if (data) setItems(data);
-    setLoading(false);
-  };
-
-  const fetchProfileEmail = async () => {
-    const { data } = await supabase
+  useEffect(() => {
+    supabase
       .from("profile")
       .select("email")
       .eq("id", 1)
-      .single();
-    if (data) setProfileEmail(data.email);
-  };
-
-  useEffect(() => {
-    fetchItems();
-    fetchProfileEmail();
+      .single()
+      .then(({ data }) => {
+        if (data) setProfileEmail(data.email);
+      });
   }, []);
 
   const resetForm = () => {
@@ -83,13 +64,15 @@ export default function SocialsManager() {
   const save = async () => {
     const payload = { name: form.name, url: form.url, icon_name: form.icon_name, sort_order: form.sort_order };
 
-    if (editing?.id) {
-      await supabase.from("socials").update(payload).eq("id", editing.id);
-    } else {
-      await supabase.from("socials").insert(payload);
+    const { error } = editing?.id
+      ? await supabase.from("socials").update(payload).eq("id", editing.id)
+      : await supabase.from("socials").insert(payload);
+    if (error) {
+      toast.error(`Failed to save: ${error.message}`);
+      return;
     }
     resetForm();
-    fetchItems();
+    refetch();
     toast.success(editing?.id ? "Social link updated" : "Social link added");
   };
 
@@ -107,7 +90,11 @@ export default function SocialsManager() {
 
   const deleteItem = async () => {
     if (!deleteTarget) return;
-    await supabase.from("socials").delete().eq("id", deleteTarget.id);
+    const { error } = await supabase.from("socials").delete().eq("id", deleteTarget.id);
+    if (error) {
+      toast.error(`Failed to delete: ${error.message}`);
+      return;
+    }
     setItems((prev) => prev.filter((i) => i.id !== deleteTarget.id));
     setDeleteTarget(null);
     toast.success("Social link deleted");

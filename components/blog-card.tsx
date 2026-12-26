@@ -3,14 +3,14 @@ import { Link } from "react-router-dom";
 interface BlogCardProps {
   title: string;
   slug: string;
-  headerImage?: string | null;
+  header_image?: string | null;
   created_at: string;
 }
 
 export function BlogCard({
   title,
   slug,
-  headerImage,
+  header_image,
   created_at,
 }: BlogCardProps) {
   const date = new Date(created_at).toLocaleDateString("en-US", {
@@ -24,10 +24,11 @@ export function BlogCard({
       to={`/blog/${slug}`}
       className="block border rounded-lg overflow-hidden hover:border-primary transition-colors"
     >
-      {headerImage && (
+      {header_image && (
         <div className="w-full aspect-video overflow-hidden bg-gray-100 dark:bg-gray-800">
           <img
-            src={headerImage}
+            src={header_image}
+            loading="lazy"
             alt={title}
             className="w-full h-full object-cover"
           />

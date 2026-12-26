@@ -19,4 +19,9 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // shadcn primitives and context providers export variants/hooks beside components.
+    files: ['components/ui/**', 'components/theme-provider.tsx', 'contexts/**'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 ])

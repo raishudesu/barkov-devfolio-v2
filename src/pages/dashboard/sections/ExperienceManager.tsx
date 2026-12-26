@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { DotsSixVertical, PencilSimple, TrashSimple, Plus } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -11,32 +11,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useSortableTable } from "@/hooks/use-sortable-table";
+import type { Experience } from "@/lib/types";
 import { toast } from "sonner";
-import {
-  DndContext,
-  closestCenter,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
+import { DndContext, closestCenter } from "@dnd-kit/core";
 import {
   SortableContext,
   useSortable,
   verticalListSortingStrategy,
-  arrayMove,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-
-interface Experience {
-  id: number;
-  title: string;
-  company: string;
-  is_current: boolean;
-  date_start: string;
-  date_end: string | null;
-  sort_order: number;
-}
 
 const emptyForm = {
   title: "",
@@ -104,47 +88,11 @@ function SortableExperience({
 }
 
 export default function ExperienceManager() {
-  const [items, setItems] = useState<Experience[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { items, setItems, loading, refetch, sensors, handleDragEnd } =
+    useSortableTable<Experience>("experience");
   const [deleteTarget, setDeleteTarget] = useState<Experience | null>(null);
   const [editing, setEditing] = useState<Experience | null>(null);
   const [form, setForm] = useState(emptyForm);
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-  );
-
-  const fetchItems = async () => {
-    const { data } = await supabase
-      .from("experience")
-      .select("*")
-      .order("sort_order", { ascending: true });
-    if (data) setItems(data);
-    setLoading(false);
-  };
-
-  useEffect(() => { fetchItems(); }, []);
-
-  const persistOrder = useCallback(async (ordered: Experience[]) => {
-    await Promise.all(
-      ordered.map((item, i) =>
-        supabase.from("experience").update({ sort_order: i }).eq("id", item.id)
-      )
-    );
-  }, []);
-
-  const handleDragEnd = useCallback((event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-
-    setItems((prev) => {
-      const oldIndex = prev.findIndex((p) => p.id === active.id);
-      const newIndex = prev.findIndex((p) => p.id === over.id);
-      const reordered = arrayMove(prev, oldIndex, newIndex);
-      persistOrder(reordered);
-      return reordered;
-    });
-  }, [persistOrder]);
 
   const resetForm = () => {
     setEditing(null);
@@ -178,19 +126,25 @@ export default function ExperienceManager() {
       sort_order: form.sort_order,
     };
 
-    if (editing?.id) {
-      await supabase.from("experience").update(payload).eq("id", editing.id);
-    } else {
-      await supabase.from("experience").insert(payload);
+    const { error } = editing?.id
+      ? await supabase.from("experience").update(payload).eq("id", editing.id)
+      : await supabase.from("experience").insert(payload);
+    if (error) {
+      toast.error(`Failed to save: ${error.message}`);
+      return;
     }
     resetForm();
-    fetchItems();
+    refetch();
     toast.success(editing?.id ? "Experience updated" : "Experience added");
   };
 
   const deleteItem = async () => {
     if (!deleteTarget) return;
-    await supabase.from("experience").delete().eq("id", deleteTarget.id);
+    const { error } = await supabase.from("experience").delete().eq("id", deleteTarget.id);
+    if (error) {
+      toast.error(`Failed to delete: ${error.message}`);
+      return;
+    }
     setItems((prev) => prev.filter((i) => i.id !== deleteTarget.id));
     setDeleteTarget(null);
     toast.success("Experience deleted");

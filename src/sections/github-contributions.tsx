@@ -130,8 +130,7 @@ const GithubContributionsSection = () => {
     const fromApi = (data?.contributionYears ?? [])
       .filter((y) => y <= currentYear)
       .sort((a, b) => b - a);
-    const source = fromApi.length > 0 ? fromApi : [];
-    const result = source.length > 0 ? source : [currentYear];
+    const result = fromApi.length > 0 ? fromApi : [currentYear];
     for (let i = 1; i < FALLBACK_YEARS; i += 1) {
       const candidate = currentYear - i;
       if (!result.includes(candidate)) result.push(candidate);
@@ -164,7 +163,7 @@ const GithubContributionsSection = () => {
           <DropdownMenuTrigger className="flex items-center gap-1 text-[11px] font-mono uppercase tracking-[0.1em] text-gray-500 hover:text-primary transition-colors cursor-pointer">
             {year} <CaretUp size={12} />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" min-w-20>
+          <DropdownMenuContent align="end" className="min-w-20">
             <DropdownMenuRadioGroup
               value={String(year)}
               onValueChange={(value) => setYear(Number(value))}

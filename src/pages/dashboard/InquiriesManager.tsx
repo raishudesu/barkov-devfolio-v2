@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { TrashSimple, Envelope } from "@phosphor-icons/react";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { toast } from "sonner";
 import DOMPurify from "dompurify";
 
 interface Inquiry {
@@ -32,7 +33,11 @@ export default function InquiriesManager() {
 
   const deleteInquiry = async () => {
     if (!deleteTarget) return;
-    await supabase.from("inquiries").delete().eq("id", deleteTarget.id);
+    const { error } = await supabase.from("inquiries").delete().eq("id", deleteTarget.id);
+    if (error) {
+      toast.error(`Failed to delete: ${error.message}`);
+      return;
+    }
     setInquiries((prev) => prev.filter((i) => i.id !== deleteTarget.id));
     setDeleteTarget(null);
   };

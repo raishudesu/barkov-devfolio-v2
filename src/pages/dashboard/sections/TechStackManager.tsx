@@ -1,18 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { PencilSimple, TrashSimple, Plus } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { useSortableTable } from "@/hooks/use-sortable-table";
+import type { TechStackItem } from "@/lib/types";
 import { toast } from "sonner";
-
-interface TechItem {
-  id: number;
-  category: string;
-  name: string;
-  sort_order: number;
-}
 
 const CATEGORIES = [
   { value: "frontend", label: "Frontend" },
@@ -21,59 +16,59 @@ const CATEGORIES = [
 ];
 
 export default function TechStackManager() {
-  const [items, setItems] = useState<TechItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [deleteTarget, setDeleteTarget] = useState<TechItem | null>(null);
+  const { items, setItems, loading, refetch } = useSortableTable<TechStackItem>("tech_stack");
+  const [deleteTarget, setDeleteTarget] = useState<TechStackItem | null>(null);
   const [editing, setEditing] = useState<{ name: string; category: string } | null>(null);
   const [editId, setEditId] = useState<number | null>(null);
   const [newName, setNewName] = useState("");
   const [newCategory, setNewCategory] = useState("frontend");
   const [showAdd, setShowAdd] = useState(false);
 
-  const fetchItems = async () => {
-    const { data } = await supabase
-      .from("tech_stack")
-      .select("*")
-      .order("sort_order", { ascending: true });
-    if (data) setItems(data);
-    setLoading(false);
-  };
-
-  useEffect(() => { fetchItems(); }, []);
-
   const addItem = async () => {
     if (!newName.trim()) return;
     const maxOrder = items
       .filter((i) => i.category === newCategory)
       .reduce((max, i) => Math.max(max, i.sort_order), 0);
-    await supabase.from("tech_stack").insert({
+    const { error } = await supabase.from("tech_stack").insert({
       category: newCategory,
       name: newName.trim(),
       sort_order: maxOrder + 1,
     });
+    if (error) {
+      toast.error(`Failed to add: ${error.message}`);
+      return;
+    }
     setNewName("");
     setShowAdd(false);
-    fetchItems();
+    refetch();
     toast.success("Item added");
   };
 
-  const openEdit = (item: TechItem) => {
+  const openEdit = (item: TechStackItem) => {
     setEditId(item.id);
     setEditing({ name: item.name, category: item.category });
   };
 
   const saveEdit = async () => {
     if (!editing || editId === null) return;
-    await supabase.from("tech_stack").update(editing).eq("id", editId);
+    const { error } = await supabase.from("tech_stack").update(editing).eq("id", editId);
+    if (error) {
+      toast.error(`Failed to save: ${error.message}`);
+      return;
+    }
     setEditId(null);
     setEditing(null);
-    fetchItems();
+    refetch();
     toast.success("Item updated");
   };
 
   const deleteItem = async () => {
     if (!deleteTarget) return;
-    await supabase.from("tech_stack").delete().eq("id", deleteTarget.id);
+    const { error } = await supabase.from("tech_stack").delete().eq("id", deleteTarget.id);
+    if (error) {
+      toast.error(`Failed to delete: ${error.message}`);
+      return;
+    }
     setItems((prev) => prev.filter((i) => i.id !== deleteTarget.id));
     setDeleteTarget(null);
     toast.success("Item deleted");

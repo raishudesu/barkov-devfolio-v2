@@ -95,6 +95,7 @@ export default function Gallery() {
             <div className="w-full aspect-square overflow-hidden bg-gray-100 dark:bg-gray-800">
               <img
                 src={item.image_url}
+                loading="lazy"
                 alt={item.caption ?? "Gallery image"}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               />

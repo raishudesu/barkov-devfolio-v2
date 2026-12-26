@@ -6,6 +6,7 @@ import { ImageUpload } from "@/components/ImageUpload";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
 
 export default function BlogEditor() {
   const { id } = useParams();
@@ -40,7 +41,7 @@ export default function BlogEditor() {
 
   const handleTitleChange = (t: string) => {
     setTitle(t);
-    if (!slugEdited) setSlug(generateSlug(t));
+    if (isNew && !slugEdited) setSlug(generateSlug(t));
   };
 
   const save = async () => {
@@ -49,13 +50,15 @@ export default function BlogEditor() {
 
     const record = { title, slug, content, header_image: headerImage, published, password: password || null };
 
-    if (isNew) {
-      await supabase.from("blogs").insert(record);
-    } else {
-      await supabase.from("blogs").update(record).eq("id", id);
-    }
+    const { error } = isNew
+      ? await supabase.from("blogs").insert(record)
+      : await supabase.from("blogs").update(record).eq("id", id);
 
     setSaving(false);
+    if (error) {
+      toast.error(`Failed to save: ${error.message}`);
+      return;
+    }
     navigate("/dashboard/blogs");
   };
 
@@ -89,7 +92,7 @@ export default function BlogEditor() {
 
       <div className="space-y-2">
         <Label className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">Content</Label>
-        <RichTextEditor content={content} onChange={setContent} />
+        <RichTextEditor label="Content" content={content} onChange={setContent} />
       </div>
 
       <div className="space-y-2">

@@ -28,13 +28,14 @@ barkov-devfolio-v2/
 │   └── supabase-postgres-best-practices/
 ├── components/            # Shared UI components
 │   ├── ui/                # shadcn/ui primitives (button, card, dialog, sidebar, etc.)
-│   ├── theme-provider.tsx # Light/dark/system theme via next-themes
+│   ├── theme-provider.tsx # Light/dark/system theme context
 │   ├── mode-toggle.tsx    # Theme toggle switch
 │   └── ...                # blog-card, inquiry-form, gallery-dialog, etc.
 ├── contexts/
 │   └── auth-context.tsx   # Auth state management
 ├── hooks/
-│   └── use-mobile.ts      # Responsive breakpoint hook
+│   ├── use-mobile.ts      # Responsive breakpoint hook
+│   └── use-sortable-table.ts # Dashboard list fetch + drag-to-reorder
 ├── lib/
 │   ├── supabase.ts        # Supabase client instance
 │   ├── types.ts           # Shared TypeScript interfaces (Profile, Project, Experience, etc.)
@@ -110,7 +111,8 @@ To set up locally:
 3. For local MCP, change the config to use a local Supabase MCP server
 4. Run `pnpm dlx supabase --experimental` to scaffold local migrations
 
-The existing migrations in `supabase/migrations/` set up tables for blogs, gallery, and inquiries.
+The migrations in `supabase/migrations/` mirror the remote migration history. Write policies are locked to one
+admin user ID, so replace that UUID when setting up a new project.
 
 ## opencode Skills
 

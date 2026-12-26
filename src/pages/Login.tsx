@@ -46,11 +46,13 @@ export default function Login() {
         )}
 
         <div className="space-y-2">
-          <Label className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
+          <Label htmlFor="login-email" className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
             Email
           </Label>
           <Input
+            id="login-email"
             type="email"
+            autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -58,11 +60,13 @@ export default function Login() {
         </div>
 
         <div className="space-y-2">
-          <Label className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
+          <Label htmlFor="login-password" className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
             Password
           </Label>
           <Input
+            id="login-password"
             type="password"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required

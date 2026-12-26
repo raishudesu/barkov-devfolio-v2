@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   Sheet,
   SheetContent,
@@ -8,9 +8,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RichTextEditor } from "@/components/rich-text-editor";
+import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/lib/supabase";
 import { ChatsCircle } from "@phosphor-icons/react";
+
+const RichTextEditor = lazy(() =>
+  import("@/components/rich-text-editor").then((m) => ({ default: m.RichTextEditor })),
+);
 
 export function InquiryForm() {
   const [open, setOpen] = useState(false);
@@ -23,7 +27,16 @@ export function InquiryForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) return;
+    // The editor emits "<p></p>" when empty, so check the text and not the HTML.
+    const text = message.replace(/<[^>]*>|&nbsp;/g, "").trim();
+    if (!name.trim() || !email.trim() || !text) {
+      setError("Please fill in every field");
+      return;
+    }
+    if (message.length > 10000) {
+      setError("Message is too long");
+      return;
+    }
     setSending(true);
     setError(null);
 
@@ -96,11 +109,14 @@ export function InquiryForm() {
               className="flex-1 flex flex-col gap-4 mt-6 min-h-0"
             >
               <div className="space-y-2">
-                <Label className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
+                <Label htmlFor="inquiry-name" className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
                   Name
                 </Label>
                 <Input
+                  id="inquiry-name"
+                  maxLength={200}
                   type="text"
+                  autoComplete="name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -108,11 +124,14 @@ export function InquiryForm() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
+                <Label htmlFor="inquiry-email" className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
                   Email
                 </Label>
                 <Input
+                  id="inquiry-email"
+                  maxLength={320}
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -124,12 +143,14 @@ export function InquiryForm() {
                   Message
                 </Label>
                 <div className="flex-1 overflow-auto">
-                  <RichTextEditor content={message} onChange={setMessage} />
+                  <Suspense fallback={<Skeleton className="h-60 w-full" />}>
+                    <RichTextEditor label="Message" content={message} onChange={setMessage} />
+                  </Suspense>
                 </div>
               </div>
 
               {error && (
-                <p className="text-[11px] font-mono uppercase tracking-[0.1em] text-red-500">
+                <p role="alert" className="text-[11px] font-mono uppercase tracking-[0.1em] text-red-500">
                   {error}
                 </p>
               )}

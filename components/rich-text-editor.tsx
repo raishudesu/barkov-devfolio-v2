@@ -4,6 +4,7 @@ import ImageExtension from "@tiptap/extension-image";
 import { useEffect } from "react";
 
 interface RichTextEditorProps {
+  label: string;
   content: string;
   onChange: (html: string) => void;
 }
@@ -36,20 +37,22 @@ function Toolbar({ editor }: { editor: Editor }) {
   );
 }
 
-export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
+export function RichTextEditor({ label, content, onChange }: RichTextEditorProps) {
   const editor = useEditor({
     extensions: [StarterKit, ImageExtension],
     content,
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
     editorProps: {
       attributes: {
+        "aria-label": label,
         class: "prose prose-sm dark:prose-invert max-w-none min-h-[200px] outline-none",
       },
     },
   });
 
   useEffect(() => {
-    if (editor && content !== editor.getHTML()) {
+    // A slow mount can hand us an editor TipTap already destroyed; useEditor then supplies a new one.
+    if (editor && !editor.isDestroyed && content !== editor.getHTML()) {
       editor.commands.setContent(content);
     }
   }, [content, editor]);

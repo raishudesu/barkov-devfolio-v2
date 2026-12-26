@@ -20,7 +20,7 @@ const ExperienceCard = ({
           className={`size-2.5 rounded-full mt-1.5 ${isCurrent ? "bg-foreground" : "bg-gray-300"}`}
         >
           {isCurrent && (
-            <span className="block size-2.5 rounded-full bg-primary animate-pulse-dot" />
+            <span className="block size-2.5 rounded-full bg-primary animate-pulse" />
           )}
         </div>
         {!isLast && <div className="w-px flex-1 bg-gray-200 mt-1.5" />}
@@ -31,7 +31,7 @@ const ExperienceCard = ({
           {company}
         </p>
         <p className="text-[11px] uppercase tracking-[0.08em] text-gray-400 mt-1">
-          {dateStart} — {dateEnd}
+          {dateStart} — {dateEnd ?? "Present"}
         </p>
       </div>
     </div>

@@ -2,19 +2,19 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { Link } from "react-router-dom";
 
+const tables = [
+  { key: "profile", label: "Profile", path: "/dashboard/profile" },
+  { key: "tech_stack", label: "Tech Stack", path: "/dashboard/tech-stack" },
+  { key: "projects", label: "Projects", path: "/dashboard/projects" },
+  { key: "experience", label: "Experience", path: "/dashboard/experience" },
+  { key: "socials", label: "Socials", path: "/dashboard/socials" },
+  { key: "blogs", label: "Blogs", path: "/dashboard/blogs" },
+  { key: "gallery", label: "Gallery", path: "/dashboard/gallery" },
+  { key: "inquiries", label: "Inquiries", path: "/dashboard/inquiries" },
+];
+
 export default function DashboardHome() {
   const [counts, setCounts] = useState<Record<string, number | null>>({});
-
-  const tables = [
-    { key: "profile", label: "Profile", path: "/dashboard/profile" },
-    { key: "tech_stack", label: "Tech Stack", path: "/dashboard/tech-stack" },
-    { key: "projects", label: "Projects", path: "/dashboard/projects" },
-    { key: "experience", label: "Experience", path: "/dashboard/experience" },
-    { key: "socials", label: "Socials", path: "/dashboard/socials" },
-    { key: "blogs", label: "Blogs", path: "/dashboard/blogs" },
-    { key: "gallery", label: "Gallery", path: "/dashboard/gallery" },
-    { key: "inquiries", label: "Inquiries", path: "/dashboard/inquiries" },
-  ];
 
   useEffect(() => {
     tables.forEach(({ key }) => {

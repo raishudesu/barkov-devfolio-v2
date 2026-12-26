@@ -28,7 +28,7 @@
   --color-popover: var(--card);
   --color-popover-foreground: var(--card-foreground);
   --color-primary: var(--primary);
-  --color-primary-foreground: var(--foreground);
+  --color-primary-foreground: #0a0a0a;
   --color-secondary: var(--gray-100);
   --color-secondary-foreground: var(--foreground);
   --color-muted: var(--gray-100);
@@ -118,7 +118,11 @@
 
   html {
     @apply font-sans;
-    color-scheme: light dark;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   body {

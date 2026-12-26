@@ -34,7 +34,6 @@ interface CardData {
   pairIndex: number;
   flipped: boolean;
   matched: boolean;
-  wrong: boolean;
 }
 
 function shuffle<T>(array: T[]): T[] {
@@ -49,8 +48,8 @@ function shuffle<T>(array: T[]): T[] {
 function createCards(): CardData[] {
   const cards: CardData[] = [];
   for (let i = 0; i < PAIR_COUNT; i++) {
-    cards.push({ id: i * 2, pairIndex: i, flipped: false, matched: false, wrong: false });
-    cards.push({ id: i * 2 + 1, pairIndex: i, flipped: false, matched: false, wrong: false });
+    cards.push({ id: i * 2, pairIndex: i, flipped: false, matched: false });
+    cards.push({ id: i * 2 + 1, pairIndex: i, flipped: false, matched: false });
   }
   return shuffle(cards);
 }
@@ -70,6 +69,8 @@ export default function Game() {
   const [flipped, setFlipped] = useState<number[]>([]);
   const won = matches === PAIR_COUNT;
   const busy = flipped.length === 2;
+  const mismatch =
+    busy && new Set(cards.filter((c) => flipped.includes(c.id)).map((c) => c.pairIndex)).size === 2;
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flippingRef = useRef<Set<number>>(new Set());
@@ -93,20 +94,12 @@ export default function Game() {
 
     const isMatch = cardA.pairIndex === cardB.pairIndex;
 
-    if (!isMatch) {
-      setCards((prev) =>
-        prev.map((c) =>
-          c.id === idA || c.id === idB ? { ...c, wrong: true } : c
-        )
-      );
-    }
-
     const delay = isMatch ? 400 : 900;
     const timerId = setTimeout(() => {
       setCards((prev) =>
         prev.map((c) =>
           c.id === idA || c.id === idB
-            ? { ...c, ...(isMatch ? { matched: true } : { wrong: false, flipped: false }) }
+            ? { ...c, ...(isMatch ? { matched: true } : { flipped: false }) }
             : c
         )
       );
@@ -186,11 +179,12 @@ export default function Game() {
       <div className="grid grid-cols-4 gap-2">
         {cards.map((card) => {
           const Icon = PAIRS[card.pairIndex];
+          const wrong = mismatch && flipped.includes(card.id);
           return (
             <button
               key={card.id}
               onClick={() => handleClick(card.id)}
-              disabled={card.matched || card.wrong || card.flipped || busy}
+              disabled={card.matched || card.flipped || busy}
               aria-label={card.flipped || card.matched ? `Card ${card.id + 1}` : "Hidden card"}
               className={`
                 relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl border
@@ -198,7 +192,7 @@ export default function Game() {
                 ${
                   card.matched
                     ? "border-green-600 bg-card cursor-default"
-                    : card.wrong
+                    : wrong
                     ? "border-red-500 bg-card cursor-default"
                     : card.flipped
                     ? "border-foreground bg-card cursor-default"

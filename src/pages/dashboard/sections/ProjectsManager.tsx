@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
 import { DotsSixVertical, PencilSimple, TrashSimple, Plus, XIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -14,32 +14,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useSortableTable } from "@/hooks/use-sortable-table";
+import type { Project } from "@/lib/types";
 import { toast } from "sonner";
-import {
-  DndContext,
-  closestCenter,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
+import { DndContext, closestCenter } from "@dnd-kit/core";
 import {
   SortableContext,
   useSortable,
   verticalListSortingStrategy,
-  arrayMove,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-
-interface Project {
-  id: number;
-  title: string;
-  description: string;
-  link: string;
-  tech_stack: string[];
-  image_url: string | null;
-  sort_order: number;
-}
 
 const emptyProject = {
   title: "",
@@ -107,8 +91,8 @@ function SortableProject({
 }
 
 export default function ProjectsManager() {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { items: projects, setItems: setProjects, loading, refetch, sensors, handleDragEnd } =
+    useSortableTable<Project>("projects");
   const [deleteTarget, setDeleteTarget] = useState<Project | null>(null);
   const [editing, setEditing] = useState<Project | null>(null);
   const [editForm, setEditForm] = useState(emptyProject);
@@ -130,42 +114,6 @@ export default function ProjectsManager() {
       tech_stack: prev.tech_stack.filter((t) => t !== tag),
     }));
   }, []);
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-  );
-
-  const fetchProjects = async () => {
-    const { data } = await supabase
-      .from("projects")
-      .select("*")
-      .order("sort_order", { ascending: true });
-    if (data) setProjects(data);
-    setLoading(false);
-  };
-
-  useEffect(() => { fetchProjects(); }, []);
-
-  const persistOrder = useCallback(async (ordered: Project[]) => {
-    await Promise.all(
-      ordered.map((item, i) =>
-        supabase.from("projects").update({ sort_order: i }).eq("id", item.id)
-      )
-    );
-  }, []);
-
-  const handleDragEnd = useCallback((event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-
-    setProjects((prev) => {
-      const oldIndex = prev.findIndex((p) => p.id === active.id);
-      const newIndex = prev.findIndex((p) => p.id === over.id);
-      const reordered = arrayMove(prev, oldIndex, newIndex);
-      persistOrder(reordered);
-      return reordered;
-    });
-  }, [persistOrder]);
 
   const resetForm = () => {
     setEditing(null);
@@ -202,19 +150,25 @@ export default function ProjectsManager() {
       sort_order: editForm.sort_order,
     };
 
-    if (editing?.id) {
-      await supabase.from("projects").update(payload).eq("id", editing.id);
-    } else {
-      await supabase.from("projects").insert(payload);
+    const { error } = editing?.id
+      ? await supabase.from("projects").update(payload).eq("id", editing.id)
+      : await supabase.from("projects").insert(payload);
+    if (error) {
+      toast.error(`Failed to save: ${error.message}`);
+      return;
     }
     resetForm();
-    fetchProjects();
+    refetch();
     toast.success(editing?.id ? "Project updated" : "Project added");
   };
 
   const deleteItem = async () => {
     if (!deleteTarget) return;
-    await supabase.from("projects").delete().eq("id", deleteTarget.id);
+    const { error } = await supabase.from("projects").delete().eq("id", deleteTarget.id);
+    if (error) {
+      toast.error(`Failed to delete: ${error.message}`);
+      return;
+    }
     setProjects((prev) => prev.filter((p) => p.id !== deleteTarget.id));
     setDeleteTarget(null);
     toast.success("Project deleted");
@@ -308,7 +262,7 @@ export default function ProjectsManager() {
             </div>
             <div className="space-y-2">
               <Label className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">Image</Label>
-              <ImageUpload bucket="project-images" onUpload={(url) => setEditForm({ ...editForm, image_url: url })} currentImage={editForm.image_url} />
+              <ImageUpload bucket="project-images" onUpload={(url) => setEditForm((prev) => ({ ...prev, image_url: url }))} currentImage={editForm.image_url} />
             </div>
             <div className="flex justify-end gap-2">
               <Button onClick={resetForm} variant="outline" className="text-[11px] font-mono uppercase tracking-[0.1em]">Cancel</Button>

@@ -21,29 +21,25 @@ No test framework configured.
 ## Paths
 - `@/*` alias → project root (e.g. `@/lib/utils`, `@/components/ui/button`)
 - Components: `components/` (theme, shared) + `components/ui/` (shadcn primitives)
-- Pages: `src/pages/` — currently `Home.tsx` (`/`), `Blog.tsx` (`/blog`)
+- Pages: `src/pages/` (public) + `src/pages/dashboard/` (admin CMS, behind `ProtectedRoute`)
 - Sections (page content blocks): `src/sections/`
-- Data: `src/data/sections-data.ts` — all portfolio content (projects, experience, tech stack, socials)
-- Fetch utility: `lib/fetch.ts` — `api.get/post/put/patch/delete/head/options`, typed, handles FormData + JSON
+- Data: all content lives in Supabase (`lib/supabase.ts`, shared row types in `lib/types.ts`)
+- Dashboard lists: `hooks/use-sortable-table.ts` handles fetch, refetch and drag-to-reorder
 
 ## TypeScript quirks
 - `verbatimModuleSyntax: true` — use `import type` for type-only imports
 - `erasableSyntaxOnly: true` — no enums or namespaces
 - `noUnusedLocals` + `noUnusedParameters: true`
 
-## Pre-existing issues (don't reintroduce)
-- `src/sections/components/project-card.tsx:30` — `string | null` → `string` type error (pre-existing)
-- `react-refresh/only-export-components` lint errors in `button.tsx`, `badge.tsx`, `navigation-menu.tsx`, `theme-provider.tsx`, `mode-toggle.tsx` (pre-existing, all shadcn/ui components)
-
 ## Routing
 - SPA with client-side routing via react-router-dom
 - `BrowserRouter` wraps `<App>` in `main.tsx`
-- Routes defined in `App.tsx` — `"/"` → Home, `"/blog"` → Blog
-- Shared layout: `ThemeProvider > main (min-h-screen flex col) > Header + <Routes/> + Footer`
+- Routes defined in `App.tsx`; the dashboard and secondary pages are `lazy()`, so keep heavy deps (TipTap, dnd-kit) out of eagerly loaded files
+- Shared layout: `ThemeProvider > Header + main (<Routes/> + Footer)`
 - For production, hosting needs SPA fallback (e.g. Vercel `rewrites`, Netlify `_redirects`)
 
 ## Theme
-- Light/dark toggle via `components/mode-toggle.tsx` (Switch component)
+- Light/dark toggle via `components/mode-toggle.tsx`
 - Default: `"system"` (follows OS preference on first visit)
 - Storage key: `vite-ui-theme`
 

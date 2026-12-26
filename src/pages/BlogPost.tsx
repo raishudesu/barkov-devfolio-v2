@@ -1,50 +1,46 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
+import DOMPurify from "dompurify";
 import { ArrowLeft, LockKey } from "@phosphor-icons/react";
 
 interface BlogPostData {
   title: string;
-  content: string;
+  content: string | null;
   header_image: string | null;
   created_at: string;
-  published: boolean;
-  password: string | null;
+  locked: boolean;
+}
+
+// The database checks the password and withholds content while the post is locked.
+function fetchPost(slug: string, password?: string) {
+  return supabase
+    .rpc("get_blog_post", { p_slug: slug, p_password: password })
+    .maybeSingle<BlogPostData>();
 }
 
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>();
   const [post, setPost] = useState<BlogPostData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [unlocked, setUnlocked] = useState(false);
   const [passwordInput, setPasswordInput] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!slug) return;
-    (async () => {
-      const { data } = await supabase
-        .from("blogs")
-        .select("title, content, header_image, created_at, published, password")
-        .eq("slug", slug)
-        .single();
-      if (data && !data.published && !data.password) {
-        setPost(null);
-      } else {
-        setPost(data);
-      }
+    fetchPost(slug).then(({ data }) => {
+      setPost(data);
       setLoading(false);
-    })();
+    });
   }, [slug]);
 
-  const handleUnlock = (e: React.FormEvent) => {
+  const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (passwordInput === post?.password) {
-      setUnlocked(true);
-      setError("");
-    } else {
-      setError("Incorrect password");
-    }
+    if (!slug) return;
+    const { data, error: err } = await fetchPost(slug, passwordInput);
+    if (err || !data) setError("Something went wrong. Please try again.");
+    else if (data.locked) setError("Incorrect password");
+    else setPost(data);
   };
 
   if (loading) {
@@ -66,7 +62,7 @@ export default function BlogPost() {
     );
   }
 
-  if (post.password && !unlocked) {
+  if (post.locked) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
         <LockKey size={32} className="text-gray-400 mb-4" />
@@ -76,6 +72,7 @@ export default function BlogPost() {
         <form onSubmit={handleUnlock} className="w-full max-w-xs space-y-3">
           <input
             type="password"
+            aria-label="Post password"
             value={passwordInput}
             onChange={(e) => { setPasswordInput(e.target.value); setError(""); }}
             className="w-full border rounded-lg px-3 py-2 text-sm bg-transparent focus:outline-none focus:ring-1 focus:ring-gray-400 dark:focus:ring-gray-600"
@@ -118,7 +115,7 @@ export default function BlogPost() {
 
       <div
         className="prose prose-sm dark:prose-invert max-w-none"
-        dangerouslySetInnerHTML={{ __html: post.content }}
+        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content ?? "") }}
       />
     </article>
   );

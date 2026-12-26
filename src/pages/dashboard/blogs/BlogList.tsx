@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import { PencilSimple, TrashSimple, Plus } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { toast } from "sonner";
 
 interface Blog {
   id: string;
@@ -19,20 +20,25 @@ export default function BlogList() {
   const [loading, setLoading] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState<Blog | null>(null);
 
-  const fetchBlogs = async () => {
-    const { data } = await supabase
+  useEffect(() => {
+    supabase
       .from("blogs")
       .select("id, title, slug, published, password, created_at")
-      .order("created_at", { ascending: false });
-    if (data) setBlogs(data);
-    setLoading(false);
-  };
-
-  useEffect(() => { fetchBlogs(); }, []);
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (error) toast.error(`Failed to load: ${error.message}`);
+        else setBlogs(data);
+        setLoading(false);
+      });
+  }, []);
 
   const deleteBlog = async () => {
     if (!deleteTarget) return;
-    await supabase.from("blogs").delete().eq("id", deleteTarget.id);
+    const { error } = await supabase.from("blogs").delete().eq("id", deleteTarget.id);
+    if (error) {
+      toast.error(`Failed to delete: ${error.message}`);
+      return;
+    }
     setBlogs((prev) => prev.filter((b) => b.id !== deleteTarget.id));
     setDeleteTarget(null);
   };

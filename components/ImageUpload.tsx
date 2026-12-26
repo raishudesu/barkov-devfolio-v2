@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,8 @@ export function ImageUpload({ bucket, onUpload, currentImage }: ImageUploadProps
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    // Reset so picking the same file again after a failure fires onChange.
+    e.target.value = "";
 
     setUploading(true);
     const ext = file.name.split(".").pop();
@@ -26,7 +29,7 @@ export function ImageUpload({ bucket, onUpload, currentImage }: ImageUploadProps
       .upload(filePath, file);
 
     if (error) {
-      console.error("Upload error:", error.message);
+      toast.error(`Upload failed: ${error.message}`);
       setUploading(false);
       return;
     }

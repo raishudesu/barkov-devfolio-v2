@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { ImageUpload } from "@/components/ImageUpload";
 import { DotsSixVertical, PencilSimple, TrashSimple } from "@phosphor-icons/react";
@@ -13,21 +13,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  DndContext,
-  closestCenter,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
+import { DndContext, closestCenter } from "@dnd-kit/core";
 import {
   SortableContext,
   useSortable,
-  verticalListSortingStrategy,
-  arrayMove,
+  rectSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { useSortableTable } from "@/hooks/use-sortable-table";
+import { toast } from "sonner";
 
 interface GalleryItem {
   id: string;
@@ -62,7 +56,7 @@ function SortableGalleryItem({
   return (
     <div ref={setNodeRef} style={style} className="relative group border rounded-lg overflow-hidden">
       <img src={item.image_url} alt={item.caption ?? ""} className="w-full h-40 object-cover" />
-      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
+      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
         <button
           {...attributes}
           {...listeners}
@@ -96,70 +90,42 @@ function SortableGalleryItem({
 }
 
 export default function GalleryManager() {
-  const [items, setItems] = useState<GalleryItem[]>([]);
+  const { items, setItems, loading, refetch, sensors, handleDragEnd } =
+    useSortableTable<GalleryItem>("gallery");
   const [caption, setCaption] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState<GalleryItem | null>(null);
   const [editing, setEditing] = useState<GalleryItem | null>(null);
   const [editCaption, setEditCaption] = useState("");
   const [editDescription, setEditDescription] = useState("");
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-  );
-
-  const fetchItems = async () => {
-    const { data } = await supabase
-      .from("gallery")
-      .select("*")
-      .order("sort_order", { ascending: true });
-    if (data) setItems(data);
-    setLoading(false);
-  };
-
-  useEffect(() => { fetchItems(); }, []);
-
-  const persistOrder = useCallback(async (ordered: GalleryItem[]) => {
-    await Promise.all(
-      ordered.map((item, i) =>
-        supabase.from("gallery").update({ sort_order: i }).eq("id", item.id)
-      )
-    );
-  }, []);
-
-  const handleDragEnd = useCallback((event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-
-    setItems((prev) => {
-      const oldIndex = prev.findIndex((p) => p.id === active.id);
-      const newIndex = prev.findIndex((p) => p.id === over.id);
-      const reordered = arrayMove(prev, oldIndex, newIndex);
-      persistOrder(reordered);
-      return reordered;
-    });
-  }, [persistOrder]);
-
   const addItem = async () => {
     if (!imageUrl) return;
     const maxOrder = items.reduce((max, i) => Math.max(max, i.sort_order), -1);
-    await supabase.from("gallery").insert({
+    const { error } = await supabase.from("gallery").insert({
       image_url: imageUrl,
       caption: caption || null,
       description: description || null,
       sort_order: maxOrder + 1,
     });
+    if (error) {
+      toast.error(`Failed to add image: ${error.message}`);
+      return;
+    }
     setImageUrl(null);
     setCaption("");
     setDescription("");
-    fetchItems();
+    refetch();
   };
 
   const deleteItem = async () => {
     if (!deleteTarget) return;
-    await supabase.from("gallery").delete().eq("id", deleteTarget.id);
+    const { error } = await supabase.from("gallery").delete().eq("id", deleteTarget.id);
+    if (error) {
+      toast.error(`Failed to delete: ${error.message}`);
+      return;
+    }
     const path = deleteTarget.image_url.split("/").pop();
     if (path) await supabase.storage.from("gallery-images").remove([path]);
     setItems((prev) => prev.filter((i) => i.id !== deleteTarget.id));
@@ -174,12 +140,16 @@ export default function GalleryManager() {
 
   const saveEdit = async () => {
     if (!editing) return;
-    await supabase
+    const { error } = await supabase
       .from("gallery")
       .update({ caption: editCaption || null, description: editDescription || null })
       .eq("id", editing.id);
+    if (error) {
+      toast.error(`Failed to save: ${error.message}`);
+      return;
+    }
     setEditing(null);
-    fetchItems();
+    refetch();
   };
 
   return (
@@ -212,7 +182,7 @@ export default function GalleryManager() {
         <p className="text-sm text-gray-500">No images yet.</p>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+          <SortableContext items={items.map((i) => i.id)} strategy={rectSortingStrategy}>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {items.map((item) => (
                 <SortableGalleryItem
