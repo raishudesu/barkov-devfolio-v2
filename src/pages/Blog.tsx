@@ -77,7 +77,7 @@ function Blog() {
       </Link>
       <div className="mb-6">
         <p className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">blog</p>
-        <h1 className="text-lg font-bold mt-1">Posts</h1>
+        <h1 className="text-4xl leading-none mt-2">Posts</h1>
       </div>
       <div className="grid gap-4">
         {posts.map((post) => (
