@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { GalleryDialog } from "@/components/gallery-dialog";
-import { Button } from "@/components/ui/button";
+import BounceCards from "@/components/react-bits/bounce-cards";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { ArrowRight } from "@phosphor-icons/react";
 
 interface GalleryItem {
@@ -17,6 +18,19 @@ interface GalleryItem {
 export default function GallerySection() {
   const [items, setItems] = useState<GalleryItem[]>([]);
   const [selected, setSelected] = useState<GalleryItem | null>(null);
+  const [inView, setInView] = useState(false);
+  const isMobile = useIsMobile();
+
+  const watch = useCallback((node: HTMLDivElement | null) => {
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setInView(true);
+      observer.disconnect();
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     supabase
@@ -45,24 +59,25 @@ export default function GallerySection() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        {items.map((item) => (
-          <Button
-            key={item.id}
-            onClick={() => setSelected(item)}
-            variant="ghost"
-            className="group h-auto w-full flex-col items-stretch border rounded-lg overflow-hidden text-left cursor-pointer hover:border-primary transition-colors p-0"
-          >
-            <div className="w-full aspect-square overflow-hidden bg-gray-100 dark:bg-gray-800">
-              <img
-                src={item.image_url}
-                loading="lazy"
-                alt={item.caption ?? "Gallery image"}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-          </Button>
-        ))}
+      {/* Mounts on scroll so the cards bounce in on screen and the photos stay lazy. */}
+      <div ref={watch} className="h-52 md:h-72">
+        {inView && (
+          <BounceCards
+            images={items.map((item) => ({
+              src: item.image_url,
+              alt: item.caption ?? "Gallery image",
+            }))}
+            style={{ width: "100%", height: "100%" }}
+            cardSize={isMobile ? 150 : 210}
+            spread={isMobile ? 70 : 180}
+            pushDistance={isMobile ? 8 : 24}
+            rotation={6}
+            radius={12}
+            borderColor="var(--card)"
+            animationDelay={0.1}
+            onCardClick={(index) => setSelected(items[index])}
+          />
+        )}
       </div>
 
       {selected && (

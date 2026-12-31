@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import Counter from "@/components/react-bits/counter";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   DropdownMenu,
@@ -144,7 +145,7 @@ const GithubContributionsSection = () => {
     return (
       <section className="mb-14">
         <Skeleton className="h-3 w-24 mb-4" />
-        <Skeleton className="h-7 w-32 mb-4" />
+        <Skeleton className="h-10 w-32 mb-4" />
         <Skeleton className="h-[81px] w-full" />
       </section>
     );
@@ -179,9 +180,13 @@ const GithubContributionsSection = () => {
       </div>
 
       <div className="flex items-baseline gap-2 mb-4">
-        <span className="text-2xl font-mono tracking-tight tabular-nums">
-          {data.total.toLocaleString()}
-        </span>
+        <Counter
+          value={data.total}
+          intro
+          fontSize="2.25rem"
+          fontWeight={400}
+          className="font-mono tracking-tight"
+        />
         <a
           href={`https://github.com/${data.login}?tab=overview&from=${year}-01-01&to=${year}-12-31`}
           target="_blank"

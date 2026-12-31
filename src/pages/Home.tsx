@@ -13,7 +13,7 @@ function Home() {
     <>
       <About />
       <TechStack />
-      <Projects limit={3} />
+      <Projects />
       <Experience />
       <GithubContributions />
       <BlogsSection />

@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { GalleryDialog } from "@/components/gallery-dialog";
-import { Button } from "@/components/ui/button";
+import Masonry from "@/components/react-bits/masonry";
 import { Link } from "react-router-dom";
 import { ImageSquare, ArrowLeft } from "@phosphor-icons/react";
 
@@ -27,6 +27,17 @@ export default function Gallery() {
         setLoading(false);
       });
   }, []);
+
+  const masonryItems = useMemo(
+    () =>
+      items.map((item) => ({
+        id: item.id,
+        img: item.image_url,
+        title: item.caption ?? undefined,
+        alt: item.caption ?? "Gallery image",
+      })),
+    [items],
+  );
 
   if (loading) {
     return (
@@ -81,33 +92,17 @@ export default function Gallery() {
         <p className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">
           gallery
         </p>
-        <h1 className="text-lg font-bold mt-1">Photos</h1>
+        <h1 className="text-4xl leading-none mt-2">Photos</h1>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {items.map((item) => (
-          <Button
-            key={item.id}
-            onClick={() => setSelected(item)}
-            variant="ghost"
-            className="group h-auto w-full flex-col items-stretch border rounded-lg overflow-hidden text-left cursor-pointer hover:border-primary transition-colors p-0"
-          >
-            <div className="w-full aspect-square overflow-hidden bg-gray-100 dark:bg-gray-800">
-              <img
-                src={item.image_url}
-                loading="lazy"
-                alt={item.caption ?? "Gallery image"}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            {item.caption && (
-              <p className="text-[11px] font-mono px-2 py-1.5 text-gray-500 truncate">
-                {item.caption}
-              </p>
-            )}
-          </Button>
-        ))}
-      </div>
+      <Masonry
+        items={masonryItems}
+        columnWidth={240}
+        gap={12}
+        captions="always"
+        lightbox={false}
+        onItemClick={({ id }) => setSelected(items.find((item) => item.id === id) ?? null)}
+      />
 
       {selected && (
         <GalleryDialog

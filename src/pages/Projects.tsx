@@ -68,7 +68,7 @@ function ProjectsPage() {
       </Link>
       <div className="mb-6">
         <p className="text-[11px] font-mono uppercase tracking-[0.1em] text-gray-400">projects</p>
-        <h1 className="text-lg font-bold mt-1">All Projects</h1>
+        <h1 className="text-4xl leading-none mt-2">All Projects</h1>
       </div>
       <div className="flex flex-col gap-3">
         {projects.map((project) => (
